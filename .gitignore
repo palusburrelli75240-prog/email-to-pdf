@@ -1,0 +1,12 @@
+__pycache__/
+*.py[cod]
+.DS_Store
+.venv/
+venv/
+build/
+dist/
+*.spec
+.email_tool_settings.json
+.email_conversion_index.json
+转换失败记录.txt
+重复邮件记录.txt

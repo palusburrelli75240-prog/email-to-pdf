@@ -1,0 +1,75 @@
+name: Build desktop apps
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - run: python -m unittest discover -s tests -v
+
+  build:
+    needs: test
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14
+            artifact: EmailToPDF-macOS
+          - os: windows-latest
+            artifact: EmailToPDF-Windows
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements-dev.txt
+      - name: Build application
+        run: >-
+          pyinstaller --noconfirm --clean --windowed
+          --name "邮件转PDF"
+          --collect-all extract_msg
+          --collect-all RTFDE
+          --collect-all oletools
+          email_to_pdf.py
+      - name: Upload application
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: dist/*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Package artifacts
+        run: |
+          cd artifacts
+          zip -r EmailToPDF-macOS.zip EmailToPDF-macOS
+          zip -r EmailToPDF-Windows.zip EmailToPDF-Windows
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            artifacts/EmailToPDF-macOS.zip
+            artifacts/EmailToPDF-Windows.zip
