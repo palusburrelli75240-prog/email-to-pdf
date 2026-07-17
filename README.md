@@ -16,10 +16,10 @@
 
 ## 下载使用（推荐）
 
-普通用户无需安装 Python。进入仓库的 **Actions** 页面，打开最新一次成功的 `Build desktop apps`，在页面底部下载对应系统：
+普通用户无需安装 Python。请进入 [Releases 下载页](https://github.com/palusburrelli75240-prog/email-to-pdf/releases/latest)，下载对应系统：
 
-- `EmailToPDF-macOS`
-- `EmailToPDF-Windows`
+- [macOS 版本](https://github.com/palusburrelli75240-prog/email-to-pdf/releases/latest/download/EmailToPDF-macOS.zip)
+- [Windows 版本](https://github.com/palusburrelli75240-prog/email-to-pdf/releases/latest/download/EmailToPDF-Windows.zip)
 
 解压后：
 
